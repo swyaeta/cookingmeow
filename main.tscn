@@ -22,16 +22,220 @@ offset_right = 1050.0
 offset_bottom = 630.0
 color = Color(0.27058825, 0.20784314, 0.17254902, 1)
 
+[node name="bottle1" type="ColorRect" parent="counter" unique_id=1942187319]
+visible = false
+layout_mode = 0
+offset_left = 720.0
+offset_top = 25.0
+offset_right = 750.0
+offset_bottom = 45.0
+
+[node name="bottle2" type="ColorRect" parent="counter" unique_id=2020109872]
+visible = false
+layout_mode = 0
+offset_left = 720.0
+offset_top = 50.0
+offset_right = 750.0
+offset_bottom = 70.0
+
+[node name="bottle3" type="ColorRect" parent="counter" unique_id=1043971013]
+visible = false
+layout_mode = 0
+offset_left = 720.0
+offset_top = 75.0
+offset_right = 750.0
+offset_bottom = 95.0
+
+[node name="bottle4" type="ColorRect" parent="counter" unique_id=309821496]
+visible = false
+layout_mode = 0
+offset_left = 720.0
+offset_top = 100.0
+offset_right = 750.0
+offset_bottom = 120.0
+
+[node name="eggplate1" type="ColorRect" parent="counter" unique_id=900760681]
+visible = false
+layout_mode = 0
+offset_left = 200.0
+offset_top = 20.0
+offset_right = 240.0
+offset_bottom = 50.0
+color = Color(0.44054645, 1, 0.4956501, 1)
+
+[node name="Lemon" type="ColorRect" parent="counter/eggplate1" unique_id=2110892993]
+visible = false
+layout_mode = 0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 43.0
+offset_bottom = 33.0
+mouse_filter = 2
+color = Color(1, 0.69354147, 0.4779961, 1)
+
+[node name="Sauce" type="ColorRect" parent="counter/eggplate1" unique_id=1639008524]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(1, 0.29847944, 0.21374863, 1)
+
+[node name="eggplate2" type="ColorRect" parent="counter" unique_id=478943977]
+visible = false
+layout_mode = 0
+offset_left = 200.0
+offset_top = 60.0
+offset_right = 240.0
+offset_bottom = 90.0
+
+[node name="Lemon" type="ColorRect" parent="counter/eggplate2" unique_id=1100328198]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(1, 0.69411767, 0.47843137, 1)
+
+[node name="Sauce" type="ColorRect" parent="counter/eggplate2" unique_id=2000344773]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(1, 0.31745392, 0.31248027, 1)
+
+[node name="eggplate3" type="ColorRect" parent="counter" unique_id=969868841]
+visible = false
+layout_mode = 0
+offset_left = 200.0
+offset_top = 100.0
+offset_right = 240.0
+offset_bottom = 130.0
+
+[node name="Lemon" type="ColorRect" parent="counter/eggplate3" unique_id=2016960114]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(1, 0.69411767, 0.47843137, 1)
+
+[node name="Sauce" type="ColorRect" parent="counter/eggplate3" unique_id=1942927081]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(1, 0.21214598, 0.25693506, 1)
+
+[node name="tunaplate1" type="ColorRect" parent="counter" unique_id=5184380]
+visible = false
+layout_mode = 0
+offset_left = 500.0
+offset_top = 20.0
+offset_right = 540.0
+offset_bottom = 50.0
+
+[node name="Lemon" type="ColorRect" parent="counter/tunaplate1" unique_id=675421066]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(1, 0.69411767, 0.47843137, 1)
+
+[node name="Sauce" type="ColorRect" parent="counter/tunaplate1" unique_id=1512320565]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(1, 0.3619687, 0.32713652, 1)
+
+[node name="tunaplate2" type="ColorRect" parent="counter" unique_id=1478156147]
+visible = false
+layout_mode = 0
+offset_left = 500.0
+offset_top = 60.0
+offset_right = 540.0
+offset_bottom = 90.0
+
+[node name="Lemon" type="ColorRect" parent="counter/tunaplate2" unique_id=232693309]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(1, 0.69411767, 0.47843137, 1)
+
+[node name="Sauce" type="ColorRect" parent="counter/tunaplate2" unique_id=2131603691]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(1, 0.33307844, 0.3281048, 1)
+
+[node name="tunaplate3" type="ColorRect" parent="counter" unique_id=1108554352]
+visible = false
+layout_mode = 0
+offset_left = 500.0
+offset_top = 100.0
+offset_right = 540.0
+offset_bottom = 130.0
+
+[node name="Lemon" type="ColorRect" parent="counter/tunaplate3" unique_id=1417129596]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(1, 0.69411767, 0.47843137, 1)
+
+[node name="Sauce" type="ColorRect" parent="counter/tunaplate3" unique_id=1463240479]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(1, 0.26532954, 0.28522658, 1)
+
+[node name="Dustbin" type="Button" parent="counter" unique_id=1062000575]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 170.0
+offset_right = 70.0
+offset_bottom = 220.0
+
+[node name="Lemon" type="Button" parent="counter" unique_id=2074706977]
+layout_mode = 0
+offset_left = 860.0
+offset_top = 170.0
+offset_right = 900.0
+offset_bottom = 210.0
+text = "L
+"
+
+[node name="Sauce" type="Button" parent="counter" unique_id=1827581451]
+layout_mode = 0
+offset_left = 780.0
+offset_top = 170.0
+offset_right = 820.0
+offset_bottom = 210.0
+text = "S
+"
+
 [node name="tunastation" type="ColorRect" parent="." unique_id=945625480]
-offset_left = 330.0
+offset_left = 400.0
 offset_top = 420.0
-offset_right = 471.0
-offset_bottom = 520.0
+offset_right = 580.0
+offset_bottom = 540.0
 
 [node name="PrepTunaButton" type="Button" parent="tunastation" unique_id=187208722]
 layout_mode = 0
-offset_right = 140.0
-offset_bottom = 100.0
+offset_right = 180.0
+offset_bottom = 120.0
 theme_override_colors/font_color = Color(16.497572, 16.638432, 16.638432, 1)
 text = "Tuna prep:"
 
@@ -45,6 +249,8 @@ offset_right = 53.0
 offset_bottom = 2.4000015
 theme_override_colors/font_color = Color(0.64705884, 0.003921569, 0.003921569, 1)
 text = "Tuna:0"
+
+[node name="TunaTimer" type="Timer" parent="tunastation" unique_id=362013644]
 
 [node name="milkstation" type="ColorRect" parent="." unique_id=464302103]
 offset_left = 870.0
@@ -71,28 +277,103 @@ offset_bottom = 2.4000015
 theme_override_colors/font_color = Color(0.64705884, 0.003921569, 0.003921569, 1)
 text = "Milk:0"
 
-[node name="fishstation" type="ColorRect" parent="." unique_id=763512464]
+[node name="MilkTimer" type="Timer" parent="milkstation" unique_id=426989024]
+
+[node name="Eggstation" type="ColorRect" parent="." unique_id=763512464]
 offset_left = 100.0
 offset_top = 420.0
-offset_right = 241.0
-offset_bottom = 518.0
+offset_right = 280.0
+offset_bottom = 540.0
 color = Color(0.45320892, 1, 0.35383075, 1)
 
-[node name="PrepFishButton" type="Button" parent="fishstation" unique_id=1954173856]
+[node name="PrepEggButton" type="Button" parent="Eggstation" unique_id=1954173856]
 layout_mode = 0
-offset_right = 140.0
-offset_bottom = 100.0
-text = "Fish prep:"
+offset_left = 3.0
+offset_top = -2.0
+offset_right = 183.0
+offset_bottom = 118.0
+text = "Egg prep:"
 
-[node name="FishCountLabel" type="Label" parent="fishstation" unique_id=1408322297]
+[node name="EggCountLabel" type="Label" parent="Eggstation" unique_id=1408322297]
 layout_mode = 0
 offset_top = -45.0
-offset_right = 49.0
+offset_right = 100.0
 offset_bottom = -22.0
 theme_override_colors/font_color = Color(1.41885, 0, 0.15812308, 1)
 theme_override_colors/font_outline_color = Color(16.77929, 0.8104105, 0, 1)
-text = "Fish: 0"
+text = "Egg: 0"
 
+[node name="Eggtimer" type="Timer" parent="Eggstation" unique_id=181842146]
+
+[node name="Customer1" type="ColorRect" parent="." unique_id=422816424]
+offset_left = 930.0
+offset_top = 300.0
+offset_right = 1030.0
+offset_bottom = 390.0
+color = Color(0.11714202, 0.07060796, 1, 1)
+
+[node name="Orderlabel" type="Label" parent="Customer1" unique_id=1339242526]
+layout_mode = 0
+offset_left = -41.0
+offset_top = -55.0
+offset_right = 136.0
+offset_bottom = -13.0
+theme_override_colors/font_color = Color(0.7372549, 0.07058824, 1, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="Customer2" type="ColorRect" parent="." unique_id=1075367367]
+offset_left = 550.0
+offset_top = 300.0
+offset_right = 650.0
+offset_bottom = 390.0
+color = Color(0.11714202, 0.07060796, 1, 1)
+
+[node name="Orderlabel" type="Label" parent="Customer2" unique_id=1520436623]
+layout_mode = 0
+offset_left = -41.0
+offset_top = -55.0
+offset_right = 136.0
+offset_bottom = -13.0
+theme_override_colors/font_color = Color(0.7372549, 0.07058824, 1, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="Customer3" type="ColorRect" parent="." unique_id=1581903506]
+offset_left = 190.0
+offset_top = 299.0
+offset_right = 290.0
+offset_bottom = 389.0
+color = Color(0.11714202, 0.07060796, 1, 1)
+
+[node name="Orderlabel" type="Label" parent="Customer3" unique_id=1210705922]
+layout_mode = 0
+offset_left = -41.0
+offset_top = -55.0
+offset_right = 136.0
+offset_bottom = -13.0
+theme_override_colors/font_color = Color(0.7372549, 0.07058824, 1, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="CoinLabel" type="Label" parent="." unique_id=1624525343]
+offset_left = 100.0
+offset_right = 200.0
+offset_bottom = 45.0
+theme_override_colors/font_color = Color(0.3529412, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="WinLabel" type="Label" parent="." unique_id=215357330]
+offset_left = 400.0
+offset_top = 200.0
+offset_right = 801.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(1, 0.22732133, 0.32709688, 1)
+theme_override_font_sizes/font_size = 30
+
+[connection signal="pressed" from="counter/Dustbin" to="." method="_on_dustbin_pressed"]
+[connection signal="pressed" from="counter/Lemon" to="." method="_on_lemon_pressed"]
+[connection signal="pressed" from="counter/Sauce" to="." method="_on_sauce_pressed"]
 [connection signal="pressed" from="tunastation/PrepTunaButton" to="." method="_on_prep_tuna_button_pressed"]
+[connection signal="timeout" from="tunastation/TunaTimer" to="." method="_on_tunatimer_timeout"]
 [connection signal="pressed" from="milkstation/PrepMilkButton" to="." method="_on_prep_milk_button_pressed"]
-[connection signal="pressed" from="fishstation/PrepFishButton" to="." method="_on_prep_fish_button_pressed"]
+[connection signal="timeout" from="milkstation/MilkTimer" to="." method="_on_milktimer_timeout"]
+[connection signal="pressed" from="Eggstation/PrepEggButton" to="." method="_on_prep_egg_button_pressed"]
+[connection signal="timeout" from="Eggstation/Eggtimer" to="." method="_on_eggtimer_timeout"]
