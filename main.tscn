@@ -60,12 +60,12 @@ offset_right = 750.0
 offset_bottom = 120.0
 
 [node name="eggplate1" type="TextureRect" parent="counter" unique_id=1054909791]
-visible = false
 layout_mode = 0
-offset_left = 171.0
-offset_top = 19.0
-offset_right = 211.0
-offset_bottom = 49.0
+offset_left = 250.0
+offset_top = 50.0
+offset_right = 330.0
+offset_bottom = 130.0
+expand_mode = 1
 
 [node name="Lemon" type="TextureRect" parent="counter/eggplate1" unique_id=2133133289]
 visible = false
@@ -84,12 +84,12 @@ offset_bottom = 30.0
 mouse_filter = 2
 
 [node name="eggplate2" type="TextureRect" parent="counter" unique_id=1732281276]
-visible = false
 layout_mode = 0
-offset_left = 174.0
-offset_top = 66.0
-offset_right = 214.0
-offset_bottom = 96.0
+offset_left = 250.0
+offset_top = 88.0
+offset_right = 330.0
+offset_bottom = 168.0
+expand_mode = 1
 
 [node name="Lemon" type="TextureRect" parent="counter/eggplate2" unique_id=355109237]
 visible = false
@@ -106,13 +106,14 @@ offset_bottom = 30.0
 mouse_filter = 2
 color = Color(1, 0.31745392, 0.31248027, 1)
 
-[node name="eggplate3" type="ColorRect" parent="counter" unique_id=969868841]
+[node name="eggplate3" type="TextureRect" parent="counter" unique_id=1298116584]
 visible = false
 layout_mode = 0
-offset_left = 178.0
-offset_top = 113.0
-offset_right = 218.0
-offset_bottom = 143.0
+offset_left = 250.0
+offset_top = 125.0
+offset_right = 330.0
+offset_bottom = 205.0
+expand_mode = 1
 
 [node name="Lemon" type="ColorRect" parent="counter/eggplate3" unique_id=2016960114]
 visible = false
@@ -130,13 +131,15 @@ offset_bottom = 30.0
 mouse_filter = 2
 color = Color(1, 0.21214598, 0.25693506, 1)
 
-[node name="tunaplate1" type="ColorRect" parent="counter" unique_id=5184380]
+[node name="tunaplate1" type="TextureRect" parent="counter" unique_id=297461726]
 visible = false
 layout_mode = 0
-offset_left = 458.0
-offset_top = 32.0
-offset_right = 498.0
-offset_bottom = 62.0
+offset_left = 600.0
+offset_top = 50.0
+offset_right = 680.0
+offset_bottom = 130.0
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Lemon" type="ColorRect" parent="counter/tunaplate1" unique_id=675421066]
 visible = false
@@ -154,13 +157,15 @@ offset_bottom = 30.0
 mouse_filter = 2
 color = Color(1, 0.3619687, 0.32713652, 1)
 
-[node name="tunaplate2" type="ColorRect" parent="counter" unique_id=1478156147]
+[node name="tunaplate2" type="TextureRect" parent="counter" unique_id=1220361377]
 visible = false
 layout_mode = 0
-offset_left = 460.0
-offset_top = 74.0
-offset_right = 500.0
-offset_bottom = 104.0
+offset_left = 600.0
+offset_top = 95.0
+offset_right = 680.0
+offset_bottom = 175.0
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Lemon" type="ColorRect" parent="counter/tunaplate2" unique_id=232693309]
 visible = false
@@ -178,13 +183,15 @@ offset_bottom = 30.0
 mouse_filter = 2
 color = Color(1, 0.33307844, 0.3281048, 1)
 
-[node name="tunaplate3" type="ColorRect" parent="counter" unique_id=1108554352]
+[node name="tunaplate3" type="TextureRect" parent="counter" unique_id=345488446]
 visible = false
 layout_mode = 0
-offset_left = 462.0
-offset_top = 114.0
-offset_right = 502.0
-offset_bottom = 144.0
+offset_left = 600.0
+offset_top = 140.0
+offset_right = 680.0
+offset_bottom = 220.0
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Lemon" type="ColorRect" parent="counter/tunaplate3" unique_id=1417129596]
 visible = false
@@ -204,103 +211,143 @@ color = Color(1, 0.26532954, 0.28522658, 1)
 
 [node name="Dustbin" type="Button" parent="counter" unique_id=1062000575]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 201.0
-offset_right = 74.0
-offset_bottom = 260.0
+offset_left = 200.0
+offset_top = 220.0
+offset_right = 260.0
+offset_bottom = 300.0
+
+[node name="dustbin" type="TextureRect" parent="counter/Dustbin" unique_id=1124278591]
+layout_mode = 0
+offset_left = -55.0
+offset_top = -83.0
+offset_right = 105.0
+offset_bottom = 77.0
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Lemon" type="Button" parent="counter" unique_id=2074706977]
 layout_mode = 0
-offset_left = 870.0
-offset_top = 231.0
-offset_right = 910.0
-offset_bottom = 271.0
-text = "L
+offset_left = 1030.0
+offset_top = 200.0
+offset_right = 1090.0
+offset_bottom = 260.0
+text = "
 "
+
+[node name="lemon" type="TextureRect" parent="counter/Lemon" unique_id=1563305605]
+layout_mode = 0
+offset_left = -15.0
+offset_top = -15.0
+offset_right = 65.0
+offset_bottom = 70.0
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Sauce" type="Button" parent="counter" unique_id=1827581451]
 layout_mode = 0
-offset_left = 811.0
-offset_top = 232.0
-offset_right = 851.0
-offset_bottom = 272.0
-text = "S
+offset_left = 950.0
+offset_top = 200.0
+offset_right = 995.0
+offset_bottom = 255.0
+text = "
 "
+
+[node name="sauce" type="TextureRect" parent="counter/Sauce" unique_id=1033829596]
+layout_mode = 0
+offset_left = -24.0
+offset_top = -40.0
+offset_right = 101.0
+offset_bottom = 60.0
+expand_mode = 1
+stretch_mode = 6
 
 [node name="tunastation" type="TextureRect" parent="." unique_id=1928407757]
 offset_left = 400.0
-offset_top = 390.0
-offset_right = 540.0
-offset_bottom = 510.0
+offset_top = 380.0
+offset_right = 650.0
+offset_bottom = 560.0
+expand_mode = 1
 
 [node name="PrepTunaButton" type="Button" parent="tunastation" unique_id=187208722]
 layout_mode = 0
-offset_right = 140.0
-offset_bottom = 120.0
+offset_left = 76.0
+offset_top = 60.0
+offset_right = 166.0
+offset_bottom = 126.0
 theme_override_colors/font_color = Color(16.497572, 16.638432, 16.638432, 1)
-text = "Tuna prep:"
+theme_override_font_sizes/font_size = 12
 
 [node name="TunaCountLabel" type="Label" parent="tunastation" unique_id=305331480]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = -0.24400002
 anchor_bottom = -0.24400002
-offset_top = -20.599998
-offset_right = 53.0
-offset_bottom = 2.4000015
+offset_left = 85.0
+offset_top = 58.920002
+offset_right = 138.0
+offset_bottom = 81.920006
 theme_override_colors/font_color = Color(0.64705884, 0.003921569, 0.003921569, 1)
+theme_override_font_sizes/font_size = 14
 text = "Tuna:0"
 
 [node name="TunaTimer" type="Timer" parent="tunastation" unique_id=362013644]
 
-[node name="milkstation" type="ColorRect" parent="." unique_id=464302103]
+[node name="milkstation" type="TextureRect" parent="." unique_id=1559953891]
 offset_left = 870.0
 offset_top = 380.0
 offset_right = 1011.0
 offset_bottom = 480.0
-color = Color(1, 0.6525814, 0.24860877, 1)
+expand_mode = 1
+stretch_mode = 6
 
 [node name="PrepMilkButton" type="Button" parent="milkstation" unique_id=1927652112]
 layout_mode = 0
-offset_right = 140.0
-offset_bottom = 100.0
+offset_left = 20.0
+offset_top = 60.0
+offset_right = 90.0
+offset_bottom = 140.0
 theme_override_colors/font_color = Color(16.497572, 16.638432, 16.638432, 1)
-text = "Milk prep:"
 
 [node name="MilkCountLabel" type="Label" parent="milkstation" unique_id=1534927806]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = -0.24400002
 anchor_bottom = -0.24400002
-offset_top = -20.599998
-offset_right = 53.0
-offset_bottom = 2.4000015
+offset_left = 40.0
+offset_top = 39.4
+offset_right = 93.0
+offset_bottom = 62.4
 theme_override_colors/font_color = Color(0.64705884, 0.003921569, 0.003921569, 1)
+theme_override_font_sizes/font_size = 13
 text = "Milk:0"
 
 [node name="MilkTimer" type="Timer" parent="milkstation" unique_id=426989024]
 
 [node name="Eggstation" type="TextureRect" parent="." unique_id=1333044349]
-offset_left = 100.0
+offset_left = 50.0
 offset_top = 380.0
-offset_right = 240.0
-offset_bottom = 500.0
+offset_right = 300.0
+offset_bottom = 560.0
+expand_mode = 1
+stretch_mode = 3
 
 [node name="PrepEggButton" type="Button" parent="Eggstation" unique_id=1954173856]
 layout_mode = 0
-offset_left = -1.0
-offset_top = -2.0
-offset_right = 139.0
-offset_bottom = 118.0
-text = "Egg prep:"
+offset_left = 75.0
+offset_top = 55.0
+offset_right = 164.0
+offset_bottom = 125.0
+theme_override_font_sizes/font_size = 13
 
 [node name="EggCountLabel" type="Label" parent="Eggstation" unique_id=1408322297]
 layout_mode = 0
-offset_top = -45.0
-offset_right = 100.0
-offset_bottom = -22.0
+offset_left = 85.0
+offset_top = 15.0
+offset_right = 185.0
+offset_bottom = 38.0
 theme_override_colors/font_color = Color(1.41885, 0, 0.15812308, 1)
 theme_override_colors/font_outline_color = Color(16.77929, 0.8104105, 0, 1)
+theme_override_font_sizes/font_size = 14
 text = "Egg: 0"
 
 [node name="Eggtimer" type="Timer" parent="Eggstation" unique_id=181842146]

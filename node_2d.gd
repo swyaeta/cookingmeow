@@ -52,6 +52,7 @@ var food_textures := {
 	},
 }
 var prep_textures := {
+	"prep": null,
 	"tuna_1": null,
 	"tuna_2": null,
 	"egg_1": null,
@@ -83,7 +84,7 @@ func _load_assets() -> void:
 
 	food_textures["tuna"]["base"] = _load_tex("fish.png")
 	food_textures["tuna"]["lemon"] = _load_tex("fishlemon.png")
-	food_textures["tuna"]["sauce"] = _load_tex("fish.png")
+	food_textures["tuna"]["sauce"] = _load_tex("fishsauce.png")
 	food_textures["tuna"]["both"] = _load_tex("fishlemonsauce.png")
 
 	food_textures["egg"]["base"] = _load_tex("egg.png")
@@ -91,6 +92,7 @@ func _load_assets() -> void:
 	food_textures["egg"]["sauce"] = _load_tex("eggsauce.png")
 	food_textures["egg"]["both"] = _load_tex("egglemonsauce.png")
 
+	prep_textures["prep"] = _load_tex("prep.png")
 	prep_textures["tuna_1"] = _load_tex("prepfish1.png")
 	prep_textures["tuna_2"] = _load_tex("prepfish2.png")
 	prep_textures["egg_1"] = _load_tex("prepegg1.png")
@@ -102,6 +104,7 @@ func _set_node_texture(target: Node, tex: Texture2D, show_target: bool = true) -
 		return
 	if target is TextureRect:
 		target.texture = tex
+		target.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		if show_target:
 			target.visible = tex != null
 		return
@@ -115,6 +118,7 @@ func _set_node_texture(target: Node, tex: Texture2D, show_target: bool = true) -
 		var child := target.get_node_or_null(child_name)
 		if child is TextureRect:
 			child.texture = tex
+			child.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			child.visible = tex != null
 			return
 		if child is Sprite2D:
@@ -122,18 +126,58 @@ func _set_node_texture(target: Node, tex: Texture2D, show_target: bool = true) -
 			child.visible = tex != null
 			return
 
-func _apply_station_rect_texture(station_path: String, state: String, first_tex: Texture2D, burnt_tex: Texture2D) -> void:
-	var station := get_node_or_null(station_path)
+func _get_station_node(paths: Array[String]) -> Node:
+	for p in paths:
+		var node := get_node_or_null(p)
+		if node != null:
+			return node
+	return null
+
+func _apply_station_rect_texture(station_paths: Array[String], state: String, one_tex: Texture2D, two_tex: Texture2D) -> void:
+	var station := _get_station_node(station_paths)
 	if station == null:
-		push_warning("Missing station node: " + station_path)
+		push_warning("Missing station node: " + ", ".join(station_paths))
 		return
 	if station is CanvasItem:
 		station.visible = true
-	var chosen_tex := burnt_tex if state == "burnt" else first_tex
+
+	var idle_tex: Texture2D = prep_textures["prep"] if prep_textures["prep"] != null else one_tex
+	var chosen_tex: Texture2D = idle_tex
+	if state == "burnt":
+		chosen_tex = two_tex
+	elif state == "cooking" or state == "ready":
+		chosen_tex = one_tex
+
 	if station is TextureRect:
 		station.texture = chosen_tex
 	else:
 		_set_node_texture(station, chosen_tex, false)
+
+func _get_dustbin_button() -> BaseButton:
+	for path in ["counter/Dustbin", "counter/dustbin", "Dustbin", "dustbin"]:
+		var node := get_node_or_null(path)
+		if node is BaseButton:
+			return node
+	return null
+
+func _apply_button_child_rect(btn: Node, child_name: String, tex: Texture2D) -> void:
+	if btn == null or tex == null:
+		return
+	if btn is CanvasItem:
+		btn.visible = true
+	var rect := btn.get_node_or_null(child_name) as TextureRect
+	if rect == null:
+		for child in btn.get_children():
+			if child is TextureRect:
+				rect = child
+				break
+	if rect != null:
+		rect.texture = tex
+		rect.visible = true
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	else:
+		_set_node_texture(btn, tex, false)
 
 func _apply_static_textures() -> void:
 	var counter_node := get_node_or_null("counter")
@@ -153,13 +197,29 @@ func _apply_static_textures() -> void:
 				if bottle is CanvasItem:
 					bottle.visible = milk_bottles[i]
 
-	var dustbin_node := get_node_or_null("dustbin")
-	if dustbin_node != null and dustbin_texture != null:
-		_set_node_texture(dustbin_node, dustbin_texture, false)
+	var dustbin_btn := _get_dustbin_button()
+	if dustbin_btn != null and dustbin_texture != null:
+		_apply_button_child_rect(dustbin_btn, "dustbin", dustbin_texture)
+
+	var lemon_btn := get_node_or_null("counter/Lemon")
+	if lemon_btn == null:
+		lemon_btn = get_node_or_null("Lemon")
+	if lemon_btn != null and lemon_texture != null:
+		_apply_button_child_rect(lemon_btn, "lemon", lemon_texture)
+
+	var sauce_btn := get_node_or_null("counter/Sauce")
+	if sauce_btn == null:
+		sauce_btn = get_node_or_null("Sauce")
+	if sauce_btn != null and sauce_texture != null:
+		_apply_button_child_rect(sauce_btn, "sauce", sauce_texture)
 
 func _ready() -> void:
 	_load_assets()
 	_apply_static_textures()
+
+	var dustbin_btn := _get_dustbin_button()
+	if dustbin_btn != null and not dustbin_btn.pressed.is_connected(_on_dustbin_pressed):
+		dustbin_btn.pressed.connect(_on_dustbin_pressed)
 
 	for i in range(4):
 		var bottle := get_node_or_null("counter/bottle" + str(i + 1))
@@ -187,13 +247,21 @@ func _ready() -> void:
 	start_level_1()
 
 func _update_prep_visuals() -> void:
-	_apply_station_rect_texture("tunastation", tuna_state, prep_textures["tuna_1"], prep_textures["tuna_2"])
-	_apply_station_rect_texture("Eggstation", egg_state, prep_textures["egg_1"], prep_textures["egg_2"])
+	_apply_station_rect_texture(["tunastation", "fishstation"], tuna_state, prep_textures["tuna_1"], prep_textures["tuna_2"])
+	_apply_station_rect_texture(["Eggstation", "eggstation"], egg_state, prep_textures["egg_1"], prep_textures["egg_2"])
 
-	var milk_prep := get_node_or_null("milkstation/PrepSprite")
-	if milk_prep != null:
-		_set_node_texture(milk_prep, prep_textures["milk"])
-		milk_prep.visible = milk_filling and prep_textures["milk"] != null
+	var milk_station := _get_station_node(["milkstation", "Milkstation"])
+	if milk_station == null:
+		push_warning("Missing station node: milkstation, Milkstation")
+		return
+	if milk_station is CanvasItem:
+		milk_station.visible = true
+	if prep_textures["milk"] != null:
+		if milk_station is TextureRect:
+			milk_station.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			milk_station.texture = prep_textures["milk"]
+		else:
+			_set_node_texture(milk_station, prep_textures["milk"], false)
 
 func _stop_all_timers_and_stations() -> void:
 	var tuna_timer := get_node_or_null("tunastation/TunaTimer") as Timer
@@ -592,16 +660,48 @@ func _add_topping(topping: String) -> void:
 				_update_toppings_ui("egg")
 				return
 
+func _apply_lemon_child_texture(plate: Node, show_lemon: bool) -> void:
+	if plate == null:
+		return
+	var lemon_parent := plate.get_node_or_null("Lemon")
+	if lemon_parent == null:
+		return
+
+	var lemon_rect: TextureRect = null
+	if lemon_parent is TextureRect:
+		lemon_rect = lemon_parent
+	else:
+		lemon_rect = lemon_parent.get_node_or_null("lemon") as TextureRect
+		if lemon_rect == null:
+			lemon_rect = lemon_parent.get_node_or_null("TextureRect") as TextureRect
+		if lemon_rect == null:
+			for child in lemon_parent.get_children():
+				if child is TextureRect:
+					lemon_rect = child
+					break
+
+	if lemon_rect != null:
+		if lemon_texture != null:
+			lemon_rect.texture = lemon_texture
+		lemon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		lemon_rect.visible = show_lemon and lemon_texture != null
+		if lemon_parent is CanvasItem and lemon_parent != lemon_rect:
+			lemon_parent.visible = show_lemon
+	elif lemon_parent is CanvasItem:
+		lemon_parent.visible = show_lemon
+
 func _update_toppings_ui(food: String) -> void:
 	var prefix := "tunaplate" if food == "tuna" else "eggplate"
+	var plates := tuna_plates if food == "tuna" else egg_plates
+	var lemons := tuna_lemon if food == "tuna" else egg_lemon
 
 	for i in range(3):
 		var plate := get_node_or_null("counter/" + prefix + str(i + 1))
 		if plate == null:
 			continue
-		var lemon_node := plate.get_node_or_null("Lemon") as CanvasItem
-		if lemon_node != null:
-			lemon_node.visible = false
+		var has_l: bool = plates[i] and lemons[i]
+		_apply_lemon_child_texture(plate, has_l)
+
 		var sauce_node := plate.get_node_or_null("Sauce") as CanvasItem
 		if sauce_node != null:
 			sauce_node.visible = false
