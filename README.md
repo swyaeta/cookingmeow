@@ -32,11 +32,11 @@ We start with the tuna station (with sauce) and milk station. There are 10 custo
 
 Now we unlock the egg station and lemon for the tuna station! There are 15 customers this time, the coin goal is 35 and the waiting time is reduced to 40 seconds.
 
-**Level 3 **
+**Level 3**
 
 Finally, everything is unlocked! But don't get too comfortable because now food can burn if you leave it for too long after it's ready. You only have 10 seconds before that happens. There are 20 customers, a coin goal of 40 and a waiting time of 35 seconds.
 
-**Level 4 – The ulimate challenge( i failed it twice!) **
+**Level 4 – The ulimate challenge( i failed it twice!)**
 
 Okay, this is probably the hardest one haha. You have to serve 25 cats, reach 55 coins and manage everything with only 30 seconds of customer waiting time. All the stations are unlocked, so you have to be really careful with the orders and cooking timers.
 
@@ -45,18 +45,17 @@ Okay, this is probably the hardest one haha. You have to serve 25 cats, reach 55
 ### The music and sound effects :D
 
 
+meow.mp3: plays when a customer gets all of their order.
 
-`meow.mp3` plays when a customer gets all of their order.
+tuna.mp3: plays when tuna is cooking.
 
-`tuna.mp3` plays when tuna is cooking.
+egg.mp3: plays when egg is cooking.
 
-`egg.mp3` plays when egg is cooking.
+milk.mp3: plays when milk is pouring.
 
-`milk.mp3` plays when milk is pouring.
+timer.mp3: plays when an item is ready.
 
-`timer.mp3` plays when an item is ready.
-
-And of course, `bg.mp3` plays on loop so we always have background music while playing!!
+And of course, bg.mp3: plays on loop so we always have background music while playing!!
 
 I wanted almost every action to have its own sound, and finally got them working together. CookingMeow is slowly coming together!!!!
 
