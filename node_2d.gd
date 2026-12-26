@@ -1,12 +1,14 @@
 extends Node2D
 
+# variables for the whole game
 var current_level := 1
 var customers_total := 10
 var customers_spawned := 0
 var customers_finished := 0
 var coins := 0
-var coin_goal := 15
+var coin_goal := 20
 var level_ended := false
+var pending_action := "" # "retry_level", "next_level", or "restart_game"
 
 var orders := [{}, {}, {}]
 var wait_times := [0.0, 0.0, 0.0]
@@ -31,6 +33,7 @@ var milk_bottles := [false, false, false, false]
 
 const ASSET_DIR := "res://assets/"
 
+var bg_texture: Texture2D = null
 var counter_texture: Texture2D = null
 var bottle_texture: Texture2D = null
 var lemon_texture: Texture2D = null
@@ -69,18 +72,22 @@ func _load_tex(file_name: String) -> Texture2D:
 	push_warning("Missing or invalid texture: " + path)
 	return null
 
+func _load_customer_textures(max_index: int) -> void:
+	customer_textures.clear()
+	for i in range(1, max_index + 1):
+		var c_tex := _load_tex("customer" + str(i) + ".png")
+		if c_tex != null:
+			customer_textures.append(c_tex)
+
 func _load_assets() -> void:
+	bg_texture = _load_tex("bg.png")
 	counter_texture = _load_tex("counter.png")
 	bottle_texture = _load_tex("bottle.png")
 	lemon_texture = _load_tex("lemon.png")
 	sauce_texture = _load_tex("sauce.png")
 	dustbin_texture = _load_tex("dustbin.png")
 
-	customer_textures.clear()
-	for i in range(1, 7):
-		var c_tex := _load_tex("customer" + str(i) + ".png")
-		if c_tex != null:
-			customer_textures.append(c_tex)
+	_load_customer_textures(4)
 
 	food_textures["tuna"]["base"] = _load_tex("fish.png")
 	food_textures["tuna"]["lemon"] = _load_tex("fishlemon.png")
@@ -98,6 +105,26 @@ func _load_assets() -> void:
 	prep_textures["egg_1"] = _load_tex("prepegg1.png")
 	prep_textures["egg_2"] = _load_tex("prepegg2.png")
 	prep_textures["milk"] = _load_tex("prepmilk.png")
+
+func _set_children_mouse_ignore(node: Node) -> void:
+	for child in node.get_children():
+		if child is Control:
+			child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_set_children_mouse_ignore(child)
+
+func _connect_item_node(node: Node, food: String, index: int) -> void:
+	if node == null:
+		return
+	_set_children_mouse_ignore(node)
+	if node is Control:
+		node.mouse_filter = Control.MOUSE_FILTER_STOP
+		var cb_input := Callable(self, "_on_item_clicked").bind(food, index)
+		if not node.gui_input.is_connected(cb_input):
+			node.gui_input.connect(cb_input)
+	if node is BaseButton:
+		var cb_pressed := Callable(self, "try_serve").bind(food, index)
+		if not node.pressed.is_connected(cb_pressed):
+			node.pressed.connect(cb_pressed)
 
 func _set_node_texture(target: Node, tex: Texture2D, show_target: bool = true) -> void:
 	if target == null:
@@ -138,8 +165,6 @@ func _apply_station_rect_texture(station_paths: Array[String], state: String, on
 	if station == null:
 		push_warning("Missing station node: " + ", ".join(station_paths))
 		return
-	if station is CanvasItem:
-		station.visible = true
 
 	var idle_tex: Texture2D = prep_textures["prep"] if prep_textures["prep"] != null else one_tex
 	var chosen_tex: Texture2D = idle_tex
@@ -163,8 +188,6 @@ func _get_dustbin_button() -> BaseButton:
 func _apply_button_child_rect(btn: Node, child_name: String, tex: Texture2D) -> void:
 	if btn == null or tex == null:
 		return
-	if btn is CanvasItem:
-		btn.visible = true
 	var rect := btn.get_node_or_null(child_name) as TextureRect
 	if rect == null:
 		for child in btn.get_children():
@@ -179,7 +202,80 @@ func _apply_button_child_rect(btn: Node, child_name: String, tex: Texture2D) -> 
 	else:
 		_set_node_texture(btn, tex, false)
 
+func _update_level_visibility() -> void:
+	var show_egg := current_level >= 2
+	var show_lemon := current_level >= 2
+	var show_sauce := true
+
+	var egg_station := _get_station_node(["Eggstation", "eggstation"])
+	if egg_station is CanvasItem:
+		egg_station.visible = show_egg
+	var egg_btn := get_node_or_null("Eggstation/PrepEggButton") as CanvasItem
+	if egg_btn != null:
+		egg_btn.visible = show_egg
+	var egg_lbl := get_node_or_null("Eggstation/EggCountLabel") as CanvasItem
+	if egg_lbl != null:
+		egg_lbl.visible = show_egg
+
+	for i in range(3):
+		var egg_plate := get_node_or_null("counter/eggplate" + str(i + 1)) as CanvasItem
+		if egg_plate != null:
+			egg_plate.visible = show_egg and egg_plates[i]
+
+	var lemon_btn := get_node_or_null("counter/Lemon") as CanvasItem
+	if lemon_btn == null:
+		lemon_btn = get_node_or_null("Lemon") as CanvasItem
+	if lemon_btn != null:
+		lemon_btn.visible = show_lemon
+
+	var sauce_btn := get_node_or_null("counter/Sauce") as CanvasItem
+	if sauce_btn == null:
+		sauce_btn = get_node_or_null("Sauce") as CanvasItem
+	if sauce_btn != null:
+		sauce_btn.visible = show_sauce
+
+func _apply_bg_texture() -> void:
+	if bg_texture == null:
+		return
+
+	var bg_node := _get_station_node(["bg", "Bg", "BG", "Background", "background"])
+	if bg_node is TextureRect:
+		bg_node.texture = bg_texture
+		bg_node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg_node.stretch_mode = TextureRect.STRETCH_SCALE
+		bg_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_set_children_mouse_ignore(bg_node)
+		bg_node.visible = true
+		return
+	elif bg_node != null:
+		if bg_node is CanvasItem:
+			bg_node.visible = true
+		if bg_node is Control:
+			bg_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_set_children_mouse_ignore(bg_node)
+		_set_node_texture(bg_node, bg_texture)
+		return
+
+	var fallback_bg := get_node_or_null("_AutoBg") as TextureRect
+	if fallback_bg == null:
+		fallback_bg = TextureRect.new()
+		fallback_bg.name = "_AutoBg"
+		fallback_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(fallback_bg)
+		move_child(fallback_bg, 0)
+
+	fallback_bg.texture = bg_texture
+	fallback_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fallback_bg.stretch_mode = TextureRect.STRETCH_SCALE
+	var vp_size := get_viewport_rect().size
+	if vp_size.x > 0.0 and vp_size.y > 0.0:
+		fallback_bg.position = Vector2.ZERO
+		fallback_bg.size = vp_size
+	fallback_bg.visible = true
+
 func _apply_static_textures() -> void:
+	_apply_bg_texture()
+
 	var counter_node := get_node_or_null("counter")
 	if counter_node != null:
 		if counter_node is CanvasItem:
@@ -213,6 +309,8 @@ func _apply_static_textures() -> void:
 	if sauce_btn != null and sauce_texture != null:
 		_apply_button_child_rect(sauce_btn, "sauce", sauce_texture)
 
+	_update_level_visibility()
+
 func _ready() -> void:
 	_load_assets()
 	_apply_static_textures()
@@ -224,23 +322,20 @@ func _ready() -> void:
 	for i in range(4):
 		var bottle := get_node_or_null("counter/bottle" + str(i + 1))
 		if bottle != null:
-			if not bottle.gui_input.is_connected(_on_item_clicked):
-				bottle.gui_input.connect(_on_item_clicked.bind("milk", i))
+			_connect_item_node(bottle, "milk", i)
 		else:
 			push_warning("Missing node: counter/bottle" + str(i + 1))
 
 	for i in range(3):
 		var tuna_plate := get_node_or_null("counter/tunaplate" + str(i + 1))
 		if tuna_plate != null:
-			if not tuna_plate.gui_input.is_connected(_on_item_clicked):
-				tuna_plate.gui_input.connect(_on_item_clicked.bind("tuna", i))
+			_connect_item_node(tuna_plate, "tuna", i)
 		else:
 			push_warning("Missing node: counter/tunaplate" + str(i + 1))
 
 		var egg_plate := get_node_or_null("counter/eggplate" + str(i + 1))
 		if egg_plate != null:
-			if not egg_plate.gui_input.is_connected(_on_item_clicked):
-				egg_plate.gui_input.connect(_on_item_clicked.bind("egg", i))
+			_connect_item_node(egg_plate, "egg", i)
 		else:
 			push_warning("Missing node: counter/eggplate" + str(i + 1))
 
@@ -262,6 +357,8 @@ func _update_prep_visuals() -> void:
 			milk_station.texture = prep_textures["milk"]
 		else:
 			_set_node_texture(milk_station, prep_textures["milk"], false)
+
+	_update_level_visibility()
 
 func _stop_all_timers_and_stations() -> void:
 	var tuna_timer := get_node_or_null("tunastation/TunaTimer") as Timer
@@ -306,24 +403,113 @@ func _stop_all_timers_and_stations() -> void:
 	_update_toppings_ui("egg")
 	_update_milk_ui()
 
-func start_level_1() -> void:
-	current_level = 1
-	customers_total = 10
+func _style_action_button(btn: Button) -> void:
+	btn.size = Vector2(240, 64)
+	var vp_size := get_viewport_rect().size
+	if vp_size.x > 0.0 and vp_size.y > 0.0:
+		btn.position = (vp_size - btn.size) * 0.5
+
+	btn.add_theme_font_size_override("font_size", 24)
+	btn.add_theme_color_override("font_color", Color.WHITE)
+	btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	btn.add_theme_color_override("font_pressed_color", Color.WHITE)
+
+	var normal_box := StyleBoxFlat.new()
+	normal_box.bg_color = Color("2e7d32")
+	normal_box.border_color = Color("a5d6a7")
+	normal_box.set_border_width_all(2)
+	normal_box.set_corner_radius_all(14)
+	normal_box.content_margin_left = 18
+	normal_box.content_margin_right = 18
+	normal_box.content_margin_top = 10
+	normal_box.content_margin_bottom = 10
+
+	var hover_box := normal_box.duplicate() as StyleBoxFlat
+	hover_box.bg_color = Color("388e3c")
+	hover_box.border_color = Color.WHITE
+
+	var pressed_box := normal_box.duplicate() as StyleBoxFlat
+	pressed_box.bg_color = Color("1b5e20")
+	pressed_box.border_color = Color("c8e6c9")
+
+	btn.add_theme_stylebox_override("normal", normal_box)
+	btn.add_theme_stylebox_override("hover", hover_box)
+	btn.add_theme_stylebox_override("pressed", pressed_box)
+	btn.add_theme_stylebox_override("focus", hover_box)
+
+func _get_or_create_action_button() -> Button:
+	var btn := get_node_or_null("ActionButton") as Button
+	if btn == null:
+		btn = Button.new()
+		btn.name = "ActionButton"
+		btn.text = "Next Level"
+		add_child(btn)
+	_style_action_button(btn)
+	if not btn.pressed.is_connected(_on_action_button_pressed):
+		btn.pressed.connect(_on_action_button_pressed)
+	return btn
+
+func _show_action_button(label_text: String, action_name: String) -> void:
+	pending_action = action_name
+	var btn := _get_or_create_action_button()
+	btn.text = label_text
+	_style_action_button(btn)
+	btn.visible = true
+
+func _hide_action_button() -> void:
+	pending_action = ""
+	var btn := get_node_or_null("ActionButton") as Button
+	if btn != null:
+		btn.visible = false
+
+func _on_action_button_pressed() -> void:
+	var action := pending_action
+	_hide_action_button()
+	if action == "retry_level":
+		if current_level == 4:
+			start_level_4()
+		elif current_level == 3:
+			start_level_3()
+		elif current_level == 2:
+			start_level_2()
+		else:
+			start_level_1()
+	elif action == "next_level":
+		if current_level == 1:
+			start_level_2()
+		elif current_level == 2:
+			start_level_3()
+		elif current_level == 3:
+			start_level_4()
+	elif action == "restart_game":
+		start_level_1()
+
+func _setup_level(level_num: int, total_customers: int, goal_coins: int, wait_limit: float, max_customer_sprite: int) -> void:
+	current_level = level_num
+	customers_total = total_customers
 	customers_spawned = 0
 	customers_finished = 0
 	coins = 0
+	coin_goal = goal_coins
+	max_wait = wait_limit
 	level_ended = false
 	orders = [{}, {}, {}]
 	wait_times = [0.0, 0.0, 0.0]
 	respawn_timers = [0.0, 0.0, 0.0]
 
+	_load_customer_textures(max_customer_sprite)
 	_set_win_label("", false)
+	_hide_action_button()
 	_stop_all_timers_and_stations()
 	_apply_static_textures()
 
 	for seat in range(3):
 		spawn_customer(seat)
 	update_hud()
+
+func start_level_1() -> void:
+	# 10 customers, 20 coins goal, 4 customer sprites (tuna / tunasauce + milk only)
+	_setup_level(1, 10, 20, 60.0, 4)
 
 func _process(delta: float) -> void:
 	if level_ended:
@@ -366,7 +552,8 @@ func spawn_customer(seat: int) -> void:
 	respawn_timers[seat] = 0.0
 	if customer_node != null:
 		if not customer_textures.is_empty():
-			_set_node_texture(customer_node, customer_textures.pick_random())
+			var sprite_idx := (customers_spawned - 1) % customer_textures.size()
+			_set_node_texture(customer_node, customer_textures[sprite_idx])
 		customer_node.visible = true
 	update_customer_label(seat, int(max_wait))
 
@@ -378,7 +565,12 @@ func format_order_text(order: Dictionary) -> String:
 
 	for f in foods:
 		var item_name := str(f).to_lower()
-		if item_name == "tuna" or item_name == "egg":
+		if item_name == "tuna":
+			if has_lemon:
+				item_name += "lemon"
+			if has_sauce:
+				item_name += "sauce"
+		elif item_name == "egg" and current_level >= 3:
 			if has_lemon:
 				item_name += "lemon"
 			if has_sauce:
@@ -427,9 +619,15 @@ func check_level_1_end_or_spawn(seat: int) -> void:
 				lbl.text = ""
 
 		if coins >= coin_goal:
-			_set_win_label("Hurriyee!! Level 1 Complete (" + str(coins) + "/" + str(coin_goal) + ")", true)
+			if current_level < 4:
+				_set_win_label("Hurriyee!! Level " + str(current_level) + " Complete (" + str(coins) + "/" + str(coin_goal) + ")", true)
+				_show_action_button("Next Level", "next_level")
+			else:
+				_set_win_label("Hurriyee!! Final Level Complete (" + str(coins) + "/" + str(coin_goal) + ")", true)
+				_show_action_button("Play Again", "restart_game")
 		else:
 			_set_win_label("Not enough coins (" + str(coins) + "/" + str(coin_goal) + ") :(", true)
+			_show_action_button("Retry Level " + str(current_level), "retry_level")
 		return
 
 	if customers_spawned < customers_total:
@@ -437,12 +635,14 @@ func check_level_1_end_or_spawn(seat: int) -> void:
 
 func update_hud() -> void:
 	var left: int = maxi(0, customers_total - customers_finished)
-	_set_coin_label("Lvl 1 | Coins: " + str(coins) + "/" + str(coin_goal) + " | Left: " + str(left))
+	_set_coin_label("Lvl " + str(current_level) + " | Coins: " + str(coins) + "/" + str(coin_goal) + " | Left: " + str(left))
 
 func _on_prep_tuna_button_pressed() -> void:
 	_handle_food_click("tuna")
 
 func _on_prep_egg_button_pressed() -> void:
+	if current_level == 1:
+		return
 	_handle_food_click("egg")
 
 func _handle_food_click(food: String) -> void:
@@ -544,7 +744,10 @@ func _update_food_ui(food: String) -> void:
 	for i in range(3):
 		var p := get_node_or_null("counter/" + prefix + str(i + 1)) as CanvasItem
 		if p != null:
-			p.visible = plates[i]
+			if food == "egg" and current_level == 1:
+				p.visible = false
+			else:
+				p.visible = plates[i]
 			if plates[i]:
 				_set_node_texture(p, _plate_texture_for_slot(food, lemons[i], sauces[i]))
 
@@ -625,6 +828,8 @@ func _on_dustbin_pressed() -> void:
 			return
 
 func _on_lemon_pressed() -> void:
+	if current_level == 1:
+		return
 	_add_topping("lemon")
 
 func _on_sauce_pressed() -> void:
@@ -632,6 +837,8 @@ func _on_sauce_pressed() -> void:
 
 func _add_topping(topping: String) -> void:
 	if level_ended:
+		return
+	if topping == "lemon" and current_level == 1:
 		return
 
 	for i in range(3):
@@ -646,6 +853,9 @@ func _add_topping(topping: String) -> void:
 				_update_food_ui("tuna")
 				_update_toppings_ui("tuna")
 				return
+
+	if current_level == 2:
+		return
 
 	for i in range(3):
 		if egg_plates[i]:
@@ -694,13 +904,23 @@ func _update_toppings_ui(food: String) -> void:
 	var prefix := "tunaplate" if food == "tuna" else "eggplate"
 	var plates := tuna_plates if food == "tuna" else egg_plates
 	var lemons := tuna_lemon if food == "tuna" else egg_lemon
+	var sauces := tuna_sauce if food == "tuna" else egg_sauce
 
 	for i in range(3):
 		var plate := get_node_or_null("counter/" + prefix + str(i + 1))
 		if plate == null:
 			continue
+
+		var f_dict: Dictionary = food_textures.get(food, {})
 		var has_l: bool = plates[i] and lemons[i]
-		_apply_lemon_child_texture(plate, has_l)
+		var has_s: bool = plates[i] and sauces[i]
+		var uses_combined_tex := (
+			(has_l and has_s and f_dict.get("both") != null)
+			or (has_l and not has_s and f_dict.get("lemon") != null)
+			or (has_s and not has_l and f_dict.get("sauce") != null)
+		)
+
+		_apply_lemon_child_texture(plate, has_l and not uses_combined_tex)
 
 		var sauce_node := plate.get_node_or_null("Sauce") as CanvasItem
 		if sauce_node != null:
@@ -721,6 +941,8 @@ func try_serve(food: String, index: int) -> void:
 	if level_ended:
 		return
 
+	print("Clicked item:", food, index)
+	var served := false
 	for seat in range(3):
 		var order: Dictionary = orders[seat]
 		if order.is_empty():
@@ -735,6 +957,7 @@ func try_serve(food: String, index: int) -> void:
 				milk_bottles[index] = false
 				_update_milk_ui()
 				needed_foods.erase("milk")
+				served = true
 				if needed_foods.is_empty():
 					_complete_order_for_seat(seat)
 				else:
@@ -745,14 +968,15 @@ func try_serve(food: String, index: int) -> void:
 			var plates: Array = tuna_plates if food == "tuna" else egg_plates
 			var lemons: Array = tuna_lemon if food == "tuna" else egg_lemon
 			var sauces: Array = tuna_sauce if food == "tuna" else egg_sauce
-			var wants_lemon: bool = order.get("lemon", false)
-			var wants_sauce: bool = order.get("sauce", false)
+			var wants_lemon: bool = order.get("lemon", false) if food == "tuna" or current_level >= 3 else false
+			var wants_sauce: bool = order.get("sauce", false) if food == "tuna" or current_level >= 3 else false
 
 			if not plates[index]:
 				continue
 
 			var exact_toppings: bool = (lemons[index] == wants_lemon) and (sauces[index] == wants_sauce)
 			if not exact_toppings:
+				print("Toppings mismatch on", food, index, "| plate lemon/sauce:", lemons[index], sauces[index], "| order lemon/sauce:", wants_lemon, wants_sauce)
 				continue
 
 			plates[index] = false
@@ -761,6 +985,7 @@ func try_serve(food: String, index: int) -> void:
 			_update_food_ui(food)
 			_update_toppings_ui(food)
 			needed_foods.erase(food)
+			served = true
 			if not needed_foods.has("tuna") and not needed_foods.has("egg"):
 				order["lemon"] = false
 				order["sauce"] = false
@@ -770,6 +995,9 @@ func try_serve(food: String, index: int) -> void:
 				var time_left := int(max(0.0, ceil(max_wait - wait_times[seat])))
 				update_customer_label(seat, time_left)
 			return
+
+	if not served:
+		print("Could not serve", food, index, "| active orders:", orders)
 
 func give_coins(waited: float) -> void:
 	if waited < 30.0:
@@ -781,16 +1009,50 @@ func give_coins(waited: float) -> void:
 	update_hud()
 
 func generate_random_order() -> Dictionary:
-	var pool: Array[String] = ["milk", "tuna", "egg"]
-	pool.shuffle()
-	var count: int = [1, 2, 3].pick_random()
+	var pool: Array[String] = []
 	var picked_foods: Array[String] = []
+
+	if current_level == 1:
+		# Level 1: plain tuna, tunasauce, or milk (or tuna/tunasauce + milk)
+		if [true, false].pick_random():
+			picked_foods.append("tuna")
+		if [true, false].pick_random():
+			picked_foods.append("milk")
+		if picked_foods.is_empty():
+			picked_foods.append("tuna")
+
+		var has_tuna := picked_foods.has("tuna")
+		return {
+			"foods": picked_foods,
+			"lemon": false,
+			"sauce": has_tuna and [true, false].pick_random(),
+		}
+
+	pool = ["milk", "tuna", "egg"]
+	pool.shuffle()
+	var choices := [1, 2, 3]
+	var count: int = choices.pick_random()
 	for i in range(count):
 		picked_foods.append(pool[i])
 
 	var has_plate_food := picked_foods.has("tuna") or picked_foods.has("egg")
+	var allow_toppings_on_egg := current_level >= 3
+	var has_toppable_food := picked_foods.has("tuna") or (allow_toppings_on_egg and picked_foods.has("egg"))
+
 	return {
 		"foods": picked_foods,
-		"lemon": has_plate_food and [true, false].pick_random(),
-		"sauce": has_plate_food and [true, false].pick_random()
+		"lemon": has_plate_food and has_toppable_food and [true, false].pick_random(),
+		"sauce": has_plate_food and has_toppable_food and [true, false].pick_random(),
 	}
+
+# level 2: fish with lemon/sauce/both + normal egg + milk + up to 5 customers
+func start_level_2() -> void:
+	_setup_level(2, 15, 35, 45.0, 5)
+
+# level 3: sauce, lemon, and both for egg too + milk
+func start_level_3() -> void:
+	_setup_level(3, 18, 45, 40.0, 6)
+
+# level 4: everything with 60 coins target, 35s serve timer, and all customer sprites
+func start_level_4() -> void:
+	_setup_level(4, 20, 60, 35.0, 7)
