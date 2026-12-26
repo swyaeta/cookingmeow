@@ -8,7 +8,7 @@ fallbacks = Array[Font]([null, null])
 [node name="Restaurant" type="Node2D" unique_id=1269914576]
 script = ExtResource("1_ig7tw")
 
-[node name="ColorRect" type="TextureRect" parent="." unique_id=2044670625]
+[node name="bg" type="TextureRect" parent="." unique_id=2044670625]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

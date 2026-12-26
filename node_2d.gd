@@ -93,7 +93,7 @@ func load_all_textures() -> void:
 		},
 	}
 
-# Stops child images from blocking clicks on plates or bottles
+#this stops the child images from blovking clicks on plates or bottles
 func ignore_child_clicks(node: Node) -> void:
 	for child in node.get_children():
 		if child is Control:
@@ -123,23 +123,13 @@ func apply_texture(target: Node, tex: Texture2D, auto_hide: bool = true) -> void
 		if auto_hide:
 			target.visible = tex != null
 		return
-	if target is Sprite2D:
-		target.texture = tex
-		if auto_hide:
-			target.visible = tex != null
-		return
 
 	var rect := target.get_node_or_null("TextureRect") as TextureRect
 	if rect != null:
 		rect.texture = tex
 		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		rect.visible = tex != null
-		return
-
-	var spr := target.get_node_or_null("Sprite2D") as Sprite2D
-	if spr != null:
-		spr.texture = tex
-		spr.visible = tex != null
+		if auto_hide:
+			rect.visible = tex != null
 
 func apply_button_image(btn: Node, child_name: String, tex: Texture2D) -> void:
 	if btn == null or tex == null:
@@ -169,7 +159,7 @@ func update_station_image(node_path: String, state: String, ready_tex: Texture2D
 	else:
 		apply_texture(station, tex, false)
 
-# Controls when egg and lemon appear based on the level
+# this unlocks the station and food addtion on the basis of the level
 func update_level_visibility() -> void:
 	var show_egg := current_level >= 2 # Egg starts in Level 2
 	var show_lemon := current_level >= 2 # Lemon starts in Level 2
@@ -251,7 +241,7 @@ func _ready() -> void:
 		setup_counter_item(get_node_or_null("counter/tunaplate" + str(i + 1)), "tuna", i)
 		setup_counter_item(get_node_or_null("counter/eggplate" + str(i + 1)), "egg", i)
 
-	start_level_1()
+	start_level(1)
 
 func update_prep_visuals() -> void:
 	update_station_image("tunastation", tuna_state, prep_textures.get("tuna_1"), prep_textures.get("tuna_2"))
@@ -306,7 +296,9 @@ func reset_stations() -> void:
 	update_toppings_ui("egg")
 	update_milk_ui()
 
-# Change button size, font size, or colors here if you want a different end-of-level button look
+
+# this for the button size, font size, or colors 
+# i havent quite worked on this part so you can chnage in ur version if ur gonna locally open it and remake it 
 func get_action_button() -> Button:
 	var btn := get_node_or_null("ActionButton") as Button
 	if btn == null:
@@ -327,7 +319,7 @@ func get_action_button() -> Button:
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color("2e7d32")
 	box.border_color = Color("a5d6a7")
-	box.set_border_width_all(2)
+	box.set_border_width_all(7)
 	box.set_corner_radius_all(14)
 	for margin in ["content_margin_left", "content_margin_right"]:
 		box.set(margin, 18)
@@ -363,16 +355,11 @@ func _on_action_button_pressed() -> void:
 	var action := pending_action
 	hide_action_button()
 	if action == "retry_level":
-		if current_level == 1: start_level_1()
-		elif current_level == 2: start_level_2()
-		elif current_level == 3: start_level_3()
-		elif current_level == 4: start_level_4()
+		start_level(current_level)
 	elif action == "next_level":
-		if current_level == 1: start_level_2()
-		elif current_level == 2: start_level_3()
-		elif current_level == 3: start_level_4()
+		start_level(mini(current_level + 1, 4))
 	elif action == "restart_game":
-		start_level_1()
+		start_level(1)
 
 func setup_level(lvl: int, total: int, goal: int, wait: float, sprite_count: int) -> void:
 	current_level = lvl
@@ -448,7 +435,7 @@ func spawn_customer(seat: int) -> void:
 
 	update_customer_label(seat, int(max_wait))
 
-# Change order label text format here if you want different names on screen
+# this is shows the order name appear in the screen
 func format_order_text(order: Dictionary) -> String:
 	var parts: Array[String] = []
 	var foods: Array = order.get("foods", [])
@@ -507,7 +494,7 @@ func update_hud() -> void:
 		lbl.visible = true
 		lbl.text = "Lvl " + str(current_level) + " | Coins: " + str(coins) + "/" + str(coin_goal) + " | Left: " + str(left)
 
-# Cooking times and burn timers for tuna and egg
+# this is the cooking times and burn timers for tuna and egg
 func handle_food_prep_click(is_tuna: bool) -> void:
 	if level_ended:
 		return
@@ -570,11 +557,11 @@ func handle_food_timer(is_tuna: bool) -> void:
 	if state == "cooking":
 		state = "ready"
 		if btn != null: btn.text = "READY!"
-		# Seconds before ready food burns
-		if tmr != null: tmr.start(4.0)
+		# Seconds before ready food burns (10.0s in levels 3+, 4.0s in earlier levels)
+		if tmr != null: tmr.start(10.0 if current_level >= 3 else 4.0)
 	elif state == "ready":
 		state = "burnt"
-		coins -= 1 # Coin penalty when food burns
+		coins -= 1 # remove coins when food burns
 		update_hud()
 		if btn != null: btn.text = "BURNT! (2x)"
 
@@ -620,7 +607,7 @@ func update_food_ui(food: String) -> void:
 	if lbl != null:
 		lbl.text = ("Tuna: " if is_tuna else "Egg: ") + str(plates.count(true)) + "/3"
 
-# Milk pour duration (2.0s)
+# this is for the milk poring duration
 func _on_prep_milk_button_pressed() -> void:
 	if level_ended or milk_filling or milk_bottles.find(false) == -1:
 		return
@@ -654,7 +641,7 @@ func update_milk_ui() -> void:
 	if lbl != null:
 		lbl.text = "Milk: " + str(milk_bottles.count(true)) + "/4"
 
-# Dustbin throws away one item at a time and subtracts 1 coin
+# dustbin throws away the newest item at a time and subtracts 1 coin
 func _on_dustbin_pressed() -> void:
 	if level_ended:
 		return
@@ -669,3 +656,161 @@ func _on_dustbin_pressed() -> void:
 	for i in range(3, -1, -1):
 		if milk_bottles[i]:
 			milk_bottles[i] = false; update_milk_ui(); coins -= 1; update_hud(); return
+
+# this adds lemon and sauce to the ealriest plate
+func apply_topping_to_plates(is_lemon: bool) -> void:
+	if level_ended:
+		return
+	if is_lemon and current_level == 1:
+		return
+
+	for i in range(3):
+		if tuna_plates[i]:
+			if is_lemon and not tuna_lemon[i]:
+				tuna_lemon[i] = true
+				update_food_ui("tuna"); update_toppings_ui("tuna"); return
+			if not is_lemon and not tuna_sauce[i]:
+				tuna_sauce[i] = true
+				update_food_ui("tuna"); update_toppings_ui("tuna"); return
+
+	if current_level >= 3:
+		for i in range(3):
+			if egg_plates[i]:
+				if is_lemon and not egg_lemon[i]:
+					egg_lemon[i] = true
+					update_food_ui("egg"); update_toppings_ui("egg"); return
+				if not is_lemon and not egg_sauce[i]:
+					egg_sauce[i] = true
+					update_food_ui("egg"); update_toppings_ui("egg"); return
+
+func _on_lemon_pressed() -> void:
+	apply_topping_to_plates(true)
+
+func _on_sauce_pressed() -> void:
+	apply_topping_to_plates(false)
+
+func update_toppings_ui(food: String) -> void:
+	var is_tuna := food == "tuna"
+	var prefix := "tunaplate" if is_tuna else "eggplate"
+	var plates := tuna_plates if is_tuna else egg_plates
+	var lemons := tuna_lemon if is_tuna else egg_lemon
+	var sauces := tuna_sauce if is_tuna else egg_sauce
+	var tex_set: Dictionary = food_textures.get(food, {})
+
+	for i in range(3):
+		var plate := get_node_or_null("counter/" + prefix + str(i + 1))
+		if plate == null:
+			continue
+		var has_l: bool = plates[i] and lemons[i]
+		var has_s: bool = plates[i] and sauces[i]
+		var combined: bool = (has_l and has_s and tex_set.get("both") != null) or (has_l and not has_s and tex_set.get("lemon") != null) or (has_s and not has_l and tex_set.get("sauce") != null)
+
+		var lemon_node := plate.get_node_or_null("Lemon")
+		if lemon_node != null:
+			var show_l := has_l and not combined
+			if lemon_node is TextureRect:
+				if lemon_texture != null: lemon_node.texture = lemon_texture
+				lemon_node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				lemon_node.visible = show_l and lemon_texture != null
+			elif lemon_node is CanvasItem:
+				lemon_node.visible = show_l
+
+		var sauce_node := plate.get_node_or_null("Sauce") as CanvasItem
+		if sauce_node != null:
+			sauce_node.visible = false
+
+func _on_item_clicked(event: InputEvent, food: String, index: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		try_serve(food, index)
+
+func finish_order(seat: int) -> void:
+	give_coins(wait_times[seat])
+	orders[seat] = {}
+	customers_finished += 1
+	check_level_1_end_or_spawn(seat)
+
+func serve_milk(seat: int, needed: Array, index: int) -> bool:
+	if not milk_bottles[index]:
+		return false
+	milk_bottles[index] = false
+	update_milk_ui()
+	needed.erase("milk")
+	if needed.is_empty():
+		finish_order(seat)
+	else:
+		update_customer_label(seat, int(max(0.0, ceil(max_wait - wait_times[seat]))))
+	return true
+
+func serve_plate(seat: int, order: Dictionary, needed: Array, food: String, index: int) -> bool:
+	var is_tuna := food == "tuna"
+	var plates := tuna_plates if is_tuna else egg_plates
+	var lemons := tuna_lemon if is_tuna else egg_lemon
+	var sauces := tuna_sauce if is_tuna else egg_sauce
+	var wants_lemon: bool = order.get("lemon", false) if is_tuna or current_level >= 3 else false
+	var wants_sauce: bool = order.get("sauce", false) if is_tuna or current_level >= 3 else false
+	if not plates[index] or lemons[index] != wants_lemon or sauces[index] != wants_sauce:
+		return false
+
+	plates[index] = false; lemons[index] = false; sauces[index] = false
+	update_food_ui(food); update_toppings_ui(food)
+	needed.erase(food)
+	if not needed.has("tuna") and not needed.has("egg"):
+		order["lemon"] = false; order["sauce"] = false
+	if needed.is_empty():
+		finish_order(seat)
+	else:
+		update_customer_label(seat, int(max(0.0, ceil(max_wait - wait_times[seat]))))
+	return true
+
+func try_serve(food: String, index: int) -> void:
+	if level_ended:
+		return
+	for seat in range(3):
+		var order: Dictionary = orders[seat]
+		if order.is_empty():
+			continue
+		var needed: Array = order.get("foods", [])
+		if not needed.has(food):
+			continue
+
+		if food == "milk":
+			if serve_milk(seat, needed, index):
+				return
+		elif serve_plate(seat, order, needed, food, index):
+			return
+
+# the coin payout based on how long the customer waited (3 coins = fastest, 2 = medium, 1 = slow)
+func give_coins(waited: float) -> void:
+	if waited < 15.0: coins += 3
+	elif waited < 25.0: coins += 2
+	elif waited <= max_wait: coins += 1
+	update_hud()
+
+# this is for the order rules per level
+func generate_random_order() -> Dictionary:
+	var picked: Array[String] = []
+	if current_level == 1:
+		if [true, false].pick_random(): picked.append("tuna")
+		if [true, false].pick_random(): picked.append("milk")
+		if picked.is_empty(): picked.append("tuna")
+		return {"foods": picked, "lemon": false, "sauce": picked.has("tuna") and [true, false].pick_random()}
+
+	var pool: Array[String] = ["milk", "tuna", "egg"]
+	pool.shuffle()
+	var count: int = [1, 2, 3].pick_random()
+	for i in range(count): picked.append(pool[i])
+	var has_food := picked.has("tuna") or picked.has("egg")
+	var can_top := picked.has("tuna") or (current_level >= 3 and picked.has("egg"))
+	return {
+		"foods": picked,
+		"lemon": has_food and can_top and [true, false].pick_random(),
+		"sauce": has_food and can_top and [true, false].pick_random(),
+	}
+
+# this is main section from where everything can be change the whole game and wait time and level and sprites selection
+func start_level(lvl: int) -> void:
+	match lvl:
+		1: setup_level(1, 10, 25, 45.0, 4)
+		2: setup_level(2, 15, 30, 40.0, 6)
+		3: setup_level(3, 20, 40, 35.0, 6)
+		4: setup_level(4, 25, 55, 30.0, 7)
