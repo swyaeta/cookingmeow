@@ -61,7 +61,12 @@ I wanted almost every action to have its own sound, and finally got them working
 
 ## Some Screenshots
 
-I'll add some screenshots and GIFs of the restaurant, cooking stations and gameplay here.
+<img width="1387" height="850" alt="Screenshot (2476)" src="https://github.com/user-attachments/assets/3599c172-ba7b-460d-abbd-22f93635a3d6" />
+
+<img width="1038" height="579" alt="Screenshot (2485)" src="https://github.com/user-attachments/assets/4541c312-0e84-4a02-95fb-8aacbc6f866c" />
+
+<img width="1523" height="781" alt="Screenshot (2478)" src="https://github.com/user-attachments/assets/18f97580-6ef8-4fda-b10f-f1fab7c22e42" />
+
 
 ## Built With
 
