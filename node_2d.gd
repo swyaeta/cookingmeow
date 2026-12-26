@@ -227,7 +227,16 @@ func apply_static_images() -> void:
 
 	update_level_visibility()
 
+func configure_station_timers() -> void:
+	for path in ["tunastation/TunaTimer", "Eggstation/Eggtimer", "milkstation/MilkTimer"]:
+		var tmr := get_node_or_null(path) as Timer
+		if tmr != null:
+			tmr.one_shot = true
+			tmr.autostart = false
+			tmr.stop()
+
 func _ready() -> void:
+	configure_station_timers()
 	setup_sound_players()
 	load_all_textures()
 	apply_static_images()
@@ -266,11 +275,13 @@ func reset_stations() -> void:
 	for path in ["tunastation/TunaTimer", "Eggstation/Eggtimer", "milkstation/MilkTimer"]:
 		var tmr := get_node_or_null(path) as Timer
 		if tmr != null:
+			tmr.one_shot = true
 			tmr.stop()
 
 	stop_cooking_sound(true)
 	stop_cooking_sound(false)
 	stop_milk_sound()
+	stop_timer_sound()
 
 	tuna_state = "idle"
 	tuna_plates = [false, false, false]
@@ -516,6 +527,8 @@ func handle_food_prep_click(is_tuna: bool) -> void:
 
 	var btn := get_node_or_null(btn_path) as Button
 	var tmr := get_node_or_null(tmr_path) as Timer
+	if tmr != null:
+		tmr.one_shot = true
 
 	if state == "idle":
 		if not plates.has(false):
@@ -557,18 +570,23 @@ func handle_food_timer(is_tuna: bool) -> void:
 	if level_ended:
 		return
 	var state := tuna_state if is_tuna else egg_state
-	var btn_path := "tunastation/PrepTunaButton" if is_tuna else "Eggstation/Eggtimer"
+	var btn_path := "tunastation/PrepTunaButton" if is_tuna else "Eggstation/PrepEggButton"
 	var tmr_path := "tunastation/TunaTimer" if is_tuna else "Eggstation/Eggtimer"
 	var btn := get_node_or_null(btn_path) as Button
 	var tmr := get_node_or_null(tmr_path) as Timer
+	if tmr != null:
+		tmr.one_shot = true
 
 	if state == "cooking":
+		stop_cooking_sound(is_tuna)
+		play_timer_1s()
 		state = "ready"
 		if btn != null: btn.text = "READY!"
 		# Seconds before ready food burns (10.0s in levels 3+, 4.0s in earlier levels)
 		if tmr != null: tmr.start(10.0 if current_level >= 3 else 4.0)
 	elif state == "ready":
 		stop_cooking_sound(is_tuna)
+		if tmr != null: tmr.stop()
 		state = "burnt"
 		coins -= 1 # remove coins when food burns
 		update_hud()
@@ -625,7 +643,9 @@ func start_milk_pouring() -> void:
 	var btn := get_node_or_null("milkstation/PrepMilkButton") as Button
 	if btn != null: btn.text = "Pouring..."
 	var tmr := get_node_or_null("milkstation/MilkTimer") as Timer
-	if tmr != null: tmr.start(2.0)
+	if tmr != null:
+		tmr.one_shot = true
+		tmr.start(0.5)
 
 # this is for the milk poring duration
 func _on_prep_milk_button_pressed() -> void:
@@ -634,14 +654,20 @@ func _on_prep_milk_button_pressed() -> void:
 func _on_milktimer_timeout() -> void:
 	if level_ended:
 		return
+	var tmr := get_node_or_null("milkstation/MilkTimer") as Timer
+	if tmr != null:
+		tmr.stop()
+	var was_filling := milk_filling
 	milk_filling = false
+	stop_milk_sound()
 	update_prep_visuals()
 	var btn := get_node_or_null("milkstation/PrepMilkButton") as Button
 	if btn != null: btn.text = "Milk prep:"
 	var slot := milk_bottles.find(false)
-	if slot != -1:
+	if was_filling and slot != -1:
 		milk_bottles[slot] = true
 		update_milk_ui()
+		play_timer_1s()
 
 func update_milk_ui() -> void:
 	for i in range(4):
@@ -653,6 +679,9 @@ func update_milk_ui() -> void:
 	var lbl := get_node_or_null("milkstation/MilkCountLabel") as Label
 	if lbl != null:
 		lbl.text = "Milk: " + str(milk_bottles.count(true)) + "/4"
+	if milk_bottles.find(false) == -1:
+		milk_filling = false
+		stop_milk_sound()
 
 # dustbin throws away the newest item at a time and subtracts 1 coin
 func _on_dustbin_pressed() -> void:
@@ -835,14 +864,17 @@ var meow_player: AudioStreamPlayer
 var tuna_player: AudioStreamPlayer
 var egg_player: AudioStreamPlayer
 var milk_player: AudioStreamPlayer
+var timer_player: AudioStreamPlayer
 
 var meow_timer: Timer
 var tuna_timer: Timer
 var egg_timer: Timer
+var timer_sound_timer: Timer
 
 func setup_sound_players() -> void:
 	bg_player = AudioStreamPlayer.new()
 	bg_player.stream = load("res://sounds/bg.mp3")
+	bg_player.volume_db = -5.0
 	bg_player.finished.connect(_on_bg_finished)
 	add_child(bg_player)
 	if bg_player.stream != null:
@@ -859,13 +891,18 @@ func setup_sound_players() -> void:
 
 	egg_player = AudioStreamPlayer.new()
 	egg_player.stream = load("res://sounds/egg.mp3")
-	egg_player.volume_db = 8.0
+	egg_player.volume_db = 14.0
 	add_child(egg_player)
 
 	milk_player = AudioStreamPlayer.new()
 	milk_player.stream = load("res://sounds/milk.mp3")
-	milk_player.volume_db = 10.0
+	milk_player.volume_db = 12.0
 	add_child(milk_player)
+
+	timer_player = AudioStreamPlayer.new()
+	timer_player.stream = load("res://sounds/timer.mp3")
+	timer_player.volume_db = 8.0
+	add_child(timer_player)
 
 	meow_timer = Timer.new()
 	meow_timer.one_shot = true
@@ -881,6 +918,24 @@ func setup_sound_players() -> void:
 	egg_timer.one_shot = true
 	egg_timer.timeout.connect(_on_egg_timer_timeout)
 	add_child(egg_timer)
+
+	timer_sound_timer = Timer.new()
+	timer_sound_timer.one_shot = true
+	timer_sound_timer.timeout.connect(_on_timer_sound_timeout)
+	add_child(timer_sound_timer)
+
+func play_timer_1s() -> void:
+	if timer_player == null or timer_player.stream == null:
+		return
+	timer_player.stop()
+	timer_player.play()
+	timer_sound_timer.start(1.0)
+
+func stop_timer_sound() -> void:
+	if timer_sound_timer != null:
+		timer_sound_timer.stop()
+	if timer_player != null:
+		timer_player.stop()
 
 func play_milk_sound() -> void:
 	if milk_player != null and milk_player.stream != null:
@@ -932,3 +987,6 @@ func _on_tuna_timer_timeout() -> void:
 
 func _on_egg_timer_timeout() -> void:
 	egg_player.stop()
+
+func _on_timer_sound_timeout() -> void:
+	timer_player.stop()
