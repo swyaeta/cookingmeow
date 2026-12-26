@@ -6,7 +6,7 @@ There are 3 main items in the game: tuna, egg and milk. You have different stati
 
 I wanted it to feel own, so I made the sprites and artwork myself( although the character sprites sucks!) and worked on the cooking station, customer orders, timers and all the other stuff. I also added different sounds from pixaby for the actions  because I didn't want the game to feel silent while playing.
 
-# Demo-link: https://sweetbird.itch.io/cookingmeow
+### Demo-link: https://sweetbird.itch.io/cookingmeow
 
 ## Pages and Gameplay
 
