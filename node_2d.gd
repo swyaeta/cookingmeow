@@ -228,6 +228,7 @@ func apply_static_images() -> void:
 	update_level_visibility()
 
 func _ready() -> void:
+	setup_sound_players()
 	load_all_textures()
 	apply_static_images()
 
@@ -266,6 +267,10 @@ func reset_stations() -> void:
 		var tmr := get_node_or_null(path) as Timer
 		if tmr != null:
 			tmr.stop()
+
+	stop_cooking_sound(true)
+	stop_cooking_sound(false)
+	stop_milk_sound()
 
 	tuna_state = "idle"
 	tuna_plates = [false, false, false]
@@ -517,9 +522,11 @@ func handle_food_prep_click(is_tuna: bool) -> void:
 			return
 		state = "cooking"
 		if btn != null: btn.text = "Cooking..."
+		start_cooking_sound(is_tuna)
 		# 1.0s cook time in levels 3+, 3.0s in earlier levels
 		if tmr != null: tmr.start(1.0 if current_level >= 3 else 3.0)
 	elif state == "ready":
+		stop_cooking_sound(is_tuna)
 		var slot := plates.find(false)
 		if slot != -1:
 			plates[slot] = true
@@ -532,6 +539,7 @@ func handle_food_prep_click(is_tuna: bool) -> void:
 		var now := Time.get_ticks_msec()
 		# Double-click window (400 ms) to clear a burnt station
 		if now - last_click < 400:
+			stop_cooking_sound(is_tuna)
 			state = "idle"
 			if btn != null: btn.text = idle_label
 		last_click = now
@@ -549,7 +557,7 @@ func handle_food_timer(is_tuna: bool) -> void:
 	if level_ended:
 		return
 	var state := tuna_state if is_tuna else egg_state
-	var btn_path := "tunastation/PrepTunaButton" if is_tuna else "Eggstation/PrepEggButton"
+	var btn_path := "tunastation/PrepTunaButton" if is_tuna else "Eggstation/Eggtimer"
 	var tmr_path := "tunastation/TunaTimer" if is_tuna else "Eggstation/Eggtimer"
 	var btn := get_node_or_null(btn_path) as Button
 	var tmr := get_node_or_null(tmr_path) as Timer
@@ -560,6 +568,7 @@ func handle_food_timer(is_tuna: bool) -> void:
 		# Seconds before ready food burns (10.0s in levels 3+, 4.0s in earlier levels)
 		if tmr != null: tmr.start(10.0 if current_level >= 3 else 4.0)
 	elif state == "ready":
+		stop_cooking_sound(is_tuna)
 		state = "burnt"
 		coins -= 1 # remove coins when food burns
 		update_hud()
@@ -607,16 +616,20 @@ func update_food_ui(food: String) -> void:
 	if lbl != null:
 		lbl.text = ("Tuna: " if is_tuna else "Egg: ") + str(plates.count(true)) + "/3"
 
-# this is for the milk poring duration
-func _on_prep_milk_button_pressed() -> void:
+func start_milk_pouring() -> void:
 	if level_ended or milk_filling or milk_bottles.find(false) == -1:
 		return
 	milk_filling = true
 	update_prep_visuals()
+	play_milk_sound()
 	var btn := get_node_or_null("milkstation/PrepMilkButton") as Button
 	if btn != null: btn.text = "Pouring..."
 	var tmr := get_node_or_null("milkstation/MilkTimer") as Timer
 	if tmr != null: tmr.start(2.0)
+
+# this is for the milk poring duration
+func _on_prep_milk_button_pressed() -> void:
+	start_milk_pouring()
 
 func _on_milktimer_timeout() -> void:
 	if level_ended:
@@ -727,6 +740,7 @@ func finish_order(seat: int) -> void:
 	give_coins(wait_times[seat])
 	orders[seat] = {}
 	customers_finished += 1
+	play_meow_3s()
 	check_level_1_end_or_spawn(seat)
 
 func serve_milk(seat: int, needed: Array, index: int) -> bool:
@@ -807,10 +821,114 @@ func generate_random_order() -> Dictionary:
 		"sauce": has_food and can_top and [true, false].pick_random(),
 	}
 
-# this is main section from where everything can be change the whole game and wait time and level and sprites selection
+# this is main section from where everything can be change the whole game and wait time and level and sprites selction
 func start_level(lvl: int) -> void:
 	match lvl:
 		1: setup_level(1, 10, 25, 45.0, 4)
 		2: setup_level(2, 15, 30, 40.0, 6)
 		3: setup_level(3, 20, 40, 35.0, 6)
 		4: setup_level(4, 25, 55, 30.0, 7)
+
+# this is for the music and sound effects in the game
+var bg_player: AudioStreamPlayer
+var meow_player: AudioStreamPlayer
+var tuna_player: AudioStreamPlayer
+var egg_player: AudioStreamPlayer
+var milk_player: AudioStreamPlayer
+
+var meow_timer: Timer
+var tuna_timer: Timer
+var egg_timer: Timer
+
+func setup_sound_players() -> void:
+	bg_player = AudioStreamPlayer.new()
+	bg_player.stream = load("res://sounds/bg.mp3")
+	bg_player.finished.connect(_on_bg_finished)
+	add_child(bg_player)
+	if bg_player.stream != null:
+		bg_player.play()
+
+	meow_player = AudioStreamPlayer.new()
+	meow_player.stream = load("res://sounds/meow.mp3")
+	add_child(meow_player)
+
+	tuna_player = AudioStreamPlayer.new()
+	tuna_player.stream = load("res://sounds/tuna.mp3")
+	tuna_player.volume_db = 8.0
+	add_child(tuna_player)
+
+	egg_player = AudioStreamPlayer.new()
+	egg_player.stream = load("res://sounds/egg.mp3")
+	egg_player.volume_db = 8.0
+	add_child(egg_player)
+
+	milk_player = AudioStreamPlayer.new()
+	milk_player.stream = load("res://sounds/milk.mp3")
+	milk_player.volume_db = 10.0
+	add_child(milk_player)
+
+	meow_timer = Timer.new()
+	meow_timer.one_shot = true
+	meow_timer.timeout.connect(_on_meow_timer_timeout)
+	add_child(meow_timer)
+
+	tuna_timer = Timer.new()
+	tuna_timer.one_shot = true
+	tuna_timer.timeout.connect(_on_tuna_timer_timeout)
+	add_child(tuna_timer)
+
+	egg_timer = Timer.new()
+	egg_timer.one_shot = true
+	egg_timer.timeout.connect(_on_egg_timer_timeout)
+	add_child(egg_timer)
+
+func play_milk_sound() -> void:
+	if milk_player != null and milk_player.stream != null:
+		milk_player.stop()
+		milk_player.play()
+
+func stop_milk_sound() -> void:
+	if milk_player != null:
+		milk_player.stop()
+
+func _on_bg_finished() -> void:
+	if bg_player.stream != null:
+		bg_player.play()
+
+func play_meow_3s() -> void:
+	if meow_player.stream == null:
+		return
+	meow_player.stop()
+	meow_player.play()
+	meow_timer.start(3.0)
+
+func _on_meow_timer_timeout() -> void:
+	meow_player.stop()
+
+func start_cooking_sound(is_tuna: bool) -> void:
+	if is_tuna:
+		if tuna_player.stream == null:
+			return
+		tuna_player.stop()
+		tuna_player.play()
+		tuna_timer.start(3.0)
+	else:
+		if egg_player.stream == null:
+			return
+		egg_player.stop()
+		egg_player.play()
+		egg_timer.start(3.0)
+
+func stop_cooking_sound(is_tuna: bool) -> void:
+	if is_tuna:
+		tuna_timer.stop()
+		tuna_player.stop()
+	else:
+		egg_timer.stop()
+		egg_player.stop()
+
+func _on_tuna_timer_timeout() -> void:
+	tuna_player.stop()
+
+func _on_egg_timer_timeout() -> void:
+	egg_player.stop()
