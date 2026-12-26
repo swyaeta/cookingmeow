@@ -67,6 +67,7 @@ I wanted almost every action to have its own sound, and finally got them working
 
 <img width="1523" height="781" alt="Screenshot (2478)" src="https://github.com/user-attachments/assets/18f97580-6ef8-4fda-b10f-f1fab7c22e42" />
 
+# Demo-link: https://sweetbird.itch.io/cookingmeow
 
 ## Built With
 
