@@ -72,8 +72,9 @@ I wanted almost every action to have its own sound, and finally got them working
 
 ## Built With
 
-Godot 4 and GDScript.
+Godot Resources and GDScript.
 
+Used ai: claude for debug and guidance to build stuff as i started from marking from colorreact to making sprites and switching to texturereact... :D
 I made the sprites, drawings and other game artwork myself. I also worked on the scripts, cooking mechanics, customer system, different levels and sounds.
 
 ## How to Run 
